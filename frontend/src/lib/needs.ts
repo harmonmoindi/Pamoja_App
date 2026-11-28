@@ -65,9 +65,9 @@ export function normalizeNeed(input: unknown): Need {
     requested: num(raw, ["requested", "targetQty", "targetQuantity", "target", "quantity"]),
     pledged: num(raw, ["pledged", "pledgedQty", "pledgedQuantity"]),
     delivered: num(raw, ["delivered", "deliveredQty", "allocated"]),
-    financialTarget: num(raw, ["financialTarget", "targetAmount"]),
+    financialTarget: num(raw, ["financialTarget"]),
     financialPledged: num(raw, ["financialPledged"]),
-    financialReceived: num(raw, ["financialReceived"]),
+    financialReceived: num(raw, ["financialReceived", "raisedAmount"]),
     image: str(raw, ["image", "imageUrl"], FALLBACK_IMAGE),
     createdAt: str(raw, ["createdAt"]),
   };
@@ -79,7 +79,7 @@ export function percent(part: number, whole: number): number {
 
 export async function loadNeeds(): Promise<{ items: Need[]; sample: boolean }> {
   try {
-    const data = await api<unknown>("/opportunities", { auth: false, params: { perPage: 100 } });
+    const data = await api<unknown>("/opportunities", {params: { perPage: 100 },});
     const list = Array.isArray(data) ? data : ((data as { items?: unknown[] })?.items ?? []);
     const items = list.map(normalizeNeed);
     if (items.length > 0) return { items, sample: false };

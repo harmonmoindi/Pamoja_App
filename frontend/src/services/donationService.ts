@@ -8,9 +8,18 @@ export interface CreateDonationInput {
   opportunityId?: number;
 }
 
+export interface CreateDonationResponse {
+  donation: Donation;
+  payment: PaymentStatus;
+}
+
+export interface DonationStatusResponse {
+  payment: PaymentStatus;
+}
+
 export const donationService = {
   create: (data: CreateDonationInput) =>
-    api<{ donation: Donation; message?: string }>("/donations", {
+    api<CreateDonationResponse>("/donations", {
       method: "POST",
       body: data,
     }),
@@ -22,5 +31,5 @@ export const donationService = {
     api<{ donation: Donation }>(`/donations/${id}`),
 
   getStatus: (id: number) =>
-    api<PaymentStatus>(`/donations/${id}/status`),
+    api<DonationStatusResponse>(`/donations/${id}/status`),
 };

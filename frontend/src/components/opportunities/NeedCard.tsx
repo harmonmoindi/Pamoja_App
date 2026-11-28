@@ -36,6 +36,10 @@ export function NeedCard({ item }: { item: Need }) {
             {item.requested} {item.unit} needed
           </span>
         </div>
+
+        <div className="donations-raised">
+          <b>KES {item.financialReceived.toLocaleString()}</b> donated
+        </div>
         <Progress value={pct} />
         <div className="card-foot">
           <b>{pct}% committed</b>

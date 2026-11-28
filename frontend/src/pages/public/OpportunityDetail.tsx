@@ -132,23 +132,34 @@ export default function OpportunityDetail() {
               </span>
             </div>
 
-            {item.financialTarget > 0 && (
-              <div className="financial-progress-block">
-                <div>
-                  <span>Financial support</span>
-                  <b>KES {item.financialReceived.toLocaleString()} received</b>
-                </div>
-                <Progress value={percent(item.financialReceived, item.financialTarget)} tone="gold" />
-                <div className="financial-status-row">
-                  <span>KES {item.financialPledged.toLocaleString()} pledged</span>
-                  <span>KES {item.financialReceived.toLocaleString()} confirmed</span>
-                </div>
-                <small>
-                  Only successful payment callbacks count as received. Pending financial pledges are shown
-                  separately.
-                </small>
+            <div className="financial-progress-block">
+              <div>
+                <span>Financial support</span>
+                <b>KES {item.financialReceived.toLocaleString()} donated</b>
               </div>
-            )}
+
+              {item.financialTarget > 0 && (
+                <Progress
+                  value={percent(item.financialReceived, item.financialTarget)}
+                  tone="gold"
+                />
+              )}
+
+              {item.financialTarget > 0 && (
+                <div className="financial-status-row">
+                  <span>
+                    Target: KES {item.financialTarget.toLocaleString()}
+                  </span>
+                  <span>
+                    {percent(item.financialReceived, item.financialTarget)}% funded
+                  </span>
+                </div>
+              )}
+
+              <small>
+                Donations shown include successful contributions recorded in the system.
+              </small>
+            </div>
 
             <Button to={`/donor/donate/${item.id}`} variant="gold">
               Donate with M-Pesa <Smartphone />
