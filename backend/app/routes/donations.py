@@ -1,4 +1,4 @@
-
+import os
 from decimal import Decimal
 
 from flask import Blueprint, jsonify
@@ -99,16 +99,33 @@ def create_donation():
         donation.id,
     )
 
-    try:
-        payment_result = initiate_stk_push(
-            phone=donation.phone,
-            amount=donation.amount,
-            reference=donation.reference,
-        )
+    demo_mode = (
+        os.getenv("DEMO_DONATIONS", "false").lower()
+        in ("true", "1", "yes")
+    )
 
-    except Exception:
-        db.session.rollback()
-        raise
+    if demo_mode:
+        payment_result = {
+            "simulated": True,
+            "status": "successful",
+            "checkout_request_id": None,
+            "merchant_request_id": None,
+            "result_code": "DEMO_SUCCESS",
+            "result_description": (
+                "Demo donation successful! "
+                "No real M-Pesa payment was made."
+            ),
+        }
+    else:
+        try:
+            payment_result = initiate_stk_push(
+                phone=donation.phone,
+                amount=donation.amount,
+                reference=donation.reference,
+            )
+        except Exception:
+            db.session.rollback()
+            raise
 
     donation.is_simulated = payment_result["simulated"]
     donation.status = payment_result["status"]
