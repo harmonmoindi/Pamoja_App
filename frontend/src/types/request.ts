@@ -8,6 +8,7 @@ export interface AssistanceRequest {
   id: number;
   reference: string | null;
   beneficiaryId: number;
+  beneficiaryName: string | null;
   organizationId: number | null;
   title: string;
   category: string;
@@ -22,6 +23,13 @@ export interface AssistanceRequest {
   priority: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export function beneficiaryLabel(
+  request: Pick<AssistanceRequest, "beneficiaryId" | "beneficiaryName">,
+) {
+  const name = request.beneficiaryName?.trim();
+  return name || `Beneficiary #${request.beneficiaryId}`;
 }
 
 export type AssistanceRequestCreate = {

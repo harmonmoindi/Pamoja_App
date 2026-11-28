@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ClipboardList, Clock, Truck, CheckCircle, AlertCircle, RefreshCw, MapPin, Package } from "lucide-react";
 import { PageHead } from "@/components/ui/PageHead";
-import type { AssistanceRequest } from "../../types/request";
+import { beneficiaryLabel, type AssistanceRequest } from "../../types/request";
 import { getAgencyRequests, getDeliveries, getSituationReport, type SituationReport } from "../../services/agencyService";
 
 const panel = "rounded-xl bg-white p-6 shadow-sm";
@@ -154,11 +154,11 @@ export default function AgencyDashboard() {
         </div>
         <div className="overflow-x-auto"><table className="w-full text-left">
           <thead className="border-b bg-gray-50"><tr>
-            {["Request ID", "Category", "Location", "Priority", "Status"].map(h => <th key={h} className="p-4">{h}</th>)}
+            {["Request ID", "Beneficiary", "Category", "Location", "Priority", "Status"].map(h => <th key={h} className="p-4">{h}</th>)}
           </tr></thead>
           <tbody>{!loading && recentRequests.map(r => (
             <tr key={r.id} className="border-b hover:bg-gray-50">
-              <td className="p-4 font-semibold">{getReference(r)}</td><td className="p-4">{r.category}</td>
+              <td className="p-4 font-semibold">{getReference(r)}</td><td className="p-4">{beneficiaryLabel(r)}</td><td className="p-4">{r.category}</td>
               <td className="p-4">{r.county}</td><td className="p-4">{r.priority || r.urgency}</td>
               <td className="p-4"><span className={`rounded-full px-3 py-1 text-sm ${statusColors[r.stage] ?? "bg-gray-100 text-gray-700"}`}>{r.stage}</span></td>
             </tr>

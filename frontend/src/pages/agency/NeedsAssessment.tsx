@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ClipboardCheck, Clock, CheckCircle, Search, X, RefreshCw } from "lucide-react";
-import type { AssistanceRequest } from "../../types/request";
+import { beneficiaryLabel, type AssistanceRequest } from "../../types/request";
 import { getAgencyRequests, getSituationReport, submitAssessment, type AssessmentOutcome, type SituationReport } from "../../services/agencyService";
 
 type AssessmentPriority = "Critical" | "High" | "Medium" | "Normal" | "Low";
@@ -46,7 +46,7 @@ export default function NeedsAssessment() {
   }, [page, refreshKey]);
 
   const query = search.trim().toLowerCase();
-  const visible = requests.filter(r => [getReference(r), `Beneficiary #${r.beneficiaryId}`, r.title, r.category, r.county, r.resource, r.summary].some(s => s.toLowerCase().includes(query)));
+  const visible = requests.filter(r => [getReference(r), beneficiaryLabel(r), r.title, r.category, r.county, r.resource, r.summary].some(s => s.toLowerCase().includes(query)));
   const pendingCount = report?.byStage["Need identified"] ?? requests.filter(r => r.stage === "Need identified").length;
   const totalCount = report?.totalRequests ?? total;
   const progressedCount = report ? Math.max(0, totalCount - pendingCount) : requests.filter(r => r.stage !== "Need identified").length;
@@ -125,7 +125,7 @@ export default function NeedsAssessment() {
           </tr></thead>
           <tbody>{!loading && visible.map(r => (
             <tr key={r.id} className="border-b hover:bg-gray-50">
-              <td className="p-4 font-semibold">{getReference(r)}</td><td className="p-4">Beneficiary #{r.beneficiaryId}</td>
+              <td className="p-4 font-semibold">{getReference(r)}</td><td className="p-4">{beneficiaryLabel(r)}</td>
               <td className="p-4">{r.category}</td><td className="p-4">{r.county}</td>
               <td className="p-4"><span className={`rounded-full px-3 py-1 text-xs ${r.stage === "Need identified" ? "bg-yellow-100 text-yellow-800" : "bg-green-100 text-green-700"}`}>{r.stage}</span></td>
               <td className="p-4"><button type="button" onClick={() => openAssessment(r)} className="rounded-lg bg-green-600 px-3 py-2 text-white hover:bg-green-700">
@@ -157,7 +157,7 @@ export default function NeedsAssessment() {
             </div>
             <dl className="mb-6 space-y-2 text-sm">
               {([
-                ["Beneficiary", `Beneficiary #${selectedRequest.beneficiaryId}`],
+                ["Beneficiary", beneficiaryLabel(selectedRequest)],
                 ["Title", selectedRequest.title], ["Category", selectedRequest.category],
                 ["County", selectedRequest.county], ["Resource", selectedRequest.resource],
                 ["Quantity", `${selectedRequest.quantity} ${selectedRequest.unit}`],

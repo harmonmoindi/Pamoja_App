@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, CheckCircle, HeartHandshake, Package, RefreshCw, MapPin } from "lucide-react";
-import type { AssistanceRequest } from "../../types/request";
+import { beneficiaryLabel, type AssistanceRequest } from "../../types/request";
 import { getAgencyRequests, getResourceMatches, allocateResources, type MatchingResult } from "../../services/agencyService";
 
 type Match = { id: string; requestId: string; resourceId: number; quantity: number };
@@ -138,7 +138,8 @@ export default function ResourceMatching() {
               return (
                 <div key={item.id} onClick={() => selectNeed(String(item.id))} className={`cursor-pointer rounded-lg border p-4 hover:border-green-500 ${needId === String(item.id) ? "border-green-600 bg-green-50" : ""}`}>
                   <h3 className="font-semibold">{item.resource} <span className="float-right text-sm font-normal text-gray-500">{getReference(item)}</span></h3>
-                  <p className="mt-2 text-sm text-gray-600">{item.category} · {item.county} · Required: {item.quantity} {item.unit}</p>
+                  <p className="mt-2 text-sm text-gray-600">{beneficiaryLabel(item)} · {item.category} · {item.county}</p>
+                  <p className="mt-1 text-sm text-gray-600">Required: {item.quantity} {item.unit}</p>
                   <p className="mt-1 text-sm text-gray-600">Allocated: {item.allocated} · Remaining: {remainingNeed}</p>
                   <p className="mt-1 text-xs text-gray-500">Stage: {item.stage}</p>
                   <div className="mt-3 h-2 rounded-full bg-gray-200">

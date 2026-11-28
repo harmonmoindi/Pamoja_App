@@ -194,6 +194,66 @@ def test_donor_cannot_create_a_request(client, make_user, login, make_organizati
     assert res.status_code == 403
 
 
+def test_submitted_request_appears_on_the_reviewing_agency(client, make_user, login, make_organization):
+    make_user(role="beneficiary", email="grace@example.org", name="Grace Wanjiku")
+    org = make_organization(owner_email="daniel@example.org", name="Pamoja Demo Education Partner")
+    beneficiary_token = login("grace@example.org").get_json()["token"]
+
+    created = client.post(
+        "/api/requests",
+        json={
+            "title": "School supplies",
+            "category": "Education",
+            "county": "Turkana",
+            "summary": "Exercise books for students",
+            "resource": "Exercise books",
+            "quantity": 40,
+            "urgency": "High",
+            "organizationId": org.id,
+        },
+        headers=bearer(beneficiary_token),
+    )
+    assert created.status_code == 201
+    request_id = created.get_json()["request"]["id"]
+
+    agency_token = login("daniel@example.org").get_json()["token"]
+    listed = client.get("/api/requests", headers=bearer(agency_token))
+    assert listed.status_code == 200
+    match = next(item for item in listed.get_json()["items"] if item["id"] == request_id)
+    assert match["organizationId"] == org.id
+    assert match["beneficiaryName"] == "Grace Wanjiku"
+    assert match["stage"] == "Need identified"
+
+
+def test_verified_agency_list_skips_organizations_without_an_owner(client, make_user, login):
+    from app.models.organization import Organization
+
+    make_user(role="beneficiary", email="grace@example.org", name="Grace")
+    owned = Organization(
+        name="Owned Agency",
+        categories=["Education"],
+        counties=["Turkana"],
+        verification_status="verified",
+        owner_id=make_user(role="agency", email="owner@example.org").id,
+    )
+    unowned = Organization(
+        name="Unowned Agency",
+        categories=["Food Security"],
+        counties=["Garissa"],
+        verification_status="verified",
+        owner_id=None,
+    )
+    db.session.add_all([owned, unowned])
+    db.session.commit()
+
+    token = login("grace@example.org").get_json()["token"]
+    res = client.get("/api/organizations/verified", headers=bearer(token))
+    assert res.status_code == 200
+    names = [item["name"] for item in res.get_json()["items"]]
+    assert "Owned Agency" in names
+    assert "Unowned Agency" not in names
+
+
 def test_beneficiary_lists_only_own_requests(client, make_user, login, make_assistance_request):
     grace = make_user(role="beneficiary", email="grace@example.org", name="Grace")
     joseph = make_user(role="beneficiary", email="joseph@example.org", name="Joseph")

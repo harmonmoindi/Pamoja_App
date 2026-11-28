@@ -36,8 +36,8 @@ AGENCIES = [
     ("Lake Region Relief Network", ["Shelter", "Food Security"], ["Kisumu County", "Homa Bay County"], "re-review", "Information updated", "2026-11-10", "faith.achieng@example.org", [T, T, T, T]),
     ("Kitui Health Outreach", ["Healthcare"], ["Kitui County"], "more-info", "Awaiting safeguarding contact", "2026-11-06", None, [T, T, T, F]),
     ("Pamoja Demo Education Partner", ["Education"], ["Turkana County"], "verified", None, "2026-08-21", "daniel.mutua@example.org", [T, T, T, T]),
-    ("Pamoja Demo Resilience Partner", ["Food Security", "Shelter"], ["Marsabit County", "Garissa County"], "verified", None, "2026-09-02", None, [T, T, T, T]),
-    ("Garissa Community Support Trust", ["Community Support", "Food Security"], ["Garissa County"], "verified", None, "2026-09-19", None, [T, T, T, T]),
+    ("Pamoja Demo Resilience Partner", ["Food Security", "Shelter"], ["Marsabit County", "Garissa County"], "verified", None, "2026-09-02", "daniel.mutua@example.org", [T, T, T, T]),
+    ("Garissa Community Support Trust", ["Community Support", "Food Security"], ["Garissa County"], "verified", None, "2026-09-19", "daniel.mutua@example.org", [T, T, T, T]),
 ]
 
 
@@ -60,12 +60,15 @@ def run():
     db.session.flush()
 
     for name, categories, counties, status, note, submitted, owner_email, ticks in AGENCIES:
+        owner = db.session.scalar(select(User).where(User.email == owner_email)) if owner_email else None
         existing = db.session.scalar(select(Organization).where(Organization.name == name))
         if existing:
             if existing.checklist is None:  # seeded before the review checklist existed
                 existing.checklist = _checklist(ticks)
+            # Requests only appear in the agency portal when the organization has an owner.
+            if existing.owner_id is None and owner is not None:
+                existing.owner_id = owner.id
             continue
-        owner = db.session.scalar(select(User).where(User.email == owner_email)) if owner_email else None
         db.session.add(Organization(
             name=name, categories=categories, counties=counties, verification_status=status, note=note,
             submitted_at=datetime.fromisoformat(submitted), owner_id=owner.id if owner else None,

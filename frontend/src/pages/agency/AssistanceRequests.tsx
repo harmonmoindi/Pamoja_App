@@ -4,7 +4,7 @@ import {
   Search, Eye, X, RefreshCw
 } from "lucide-react";
 import { lifecycle, type LifecycleStage } from "../../data/constants/lifecycle";
-import type { AssistanceRequest } from "../../types/request";
+import { beneficiaryLabel, type AssistanceRequest } from "../../types/request";
 import {
   getAgencyRequests,
   getSituationReport,
@@ -109,7 +109,7 @@ export default function AssistanceRequests() {
     (priorityFilter === "All" || getPriority(r) === priorityFilter) &&
     [
       getReference(r),
-      `Beneficiary #${r.beneficiaryId}`,
+      beneficiaryLabel(r),
       r.title,
       r.resource,
       r.category,
@@ -336,7 +336,7 @@ export default function AssistanceRequests() {
                   </td>
 
                   <td className="p-4">
-                    Beneficiary #{request.beneficiaryId}
+                    {beneficiaryLabel(request)}
                   </td>
 
                   <td className="p-4">{request.category}</td>
@@ -477,7 +477,7 @@ export default function AssistanceRequests() {
 
             <dl className="space-y-3 text-sm">
               {([
-                ["Beneficiary", `Beneficiary #${selectedRequest.beneficiaryId}`],
+                ["Beneficiary", beneficiaryLabel(selectedRequest)],
                 ["Title", selectedRequest.title],
                 ["Category", selectedRequest.category],
                 ["County", selectedRequest.county],

@@ -39,6 +39,7 @@ class AssistanceRequest(TimestampMixin, db.Model):
     priority = db.Column(db.String(30), nullable=True)
 
     organization = db.relationship("Organization", foreign_keys=[organization_id])
+    beneficiary = db.relationship("User", foreign_keys=[beneficiary_id])
 
     def __repr__(self) -> str:
         return f"<AssistanceRequest {self.reference} - {self.stage}>"
