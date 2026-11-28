@@ -63,7 +63,6 @@ class OpportunitySchema(CamelSchema):
                 donation.amount
                 for donation in opportunity.donations
                 if donation.status == "successful"
-                and not donation.is_simulated
             ),
             Decimal("0.00"),
         )

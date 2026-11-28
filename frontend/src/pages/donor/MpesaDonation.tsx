@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { donationService } from "../../services/donationService";
 import type { Donation } from "../../types/donation";
@@ -14,6 +14,62 @@ export default function MpesaDonation() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+  if (!donation) return;
+
+  const status = donation.status.toLowerCase();
+
+  // Only check payments that are still pending or processing.
+  if (status !== "pending" && status !== "processing") {
+    return;
+  }
+
+  // Simulated payments cannot become successful.
+  if (message.toLowerCase().includes("simulated transaction")) {
+    return;
+  }
+
+  let attempts = 0;
+
+  const interval = setInterval(async () => {
+    attempts++;
+
+    try {
+      const response = await donationService.getStatus(donation.id);
+      const payment = response.payment;
+
+      setDonation((current) => {
+        if (!current) return current;
+
+        return {
+          ...current,
+          status: payment.status,
+          transactionCode: payment.transactionCode,
+        };
+      });
+
+      setMessage(payment.message);
+
+      // Stop polling when the payment reaches a final status.
+      if (
+        payment.status.toLowerCase() === "successful" ||
+        payment.status.toLowerCase() === "failed"
+      ) {
+        clearInterval(interval);
+      }
+    } catch {
+      // Keep trying if a temporary status-check request fails.
+    }
+
+    // Stop after 2 minutes to avoid polling indefinitely.
+    if (attempts >= 24) {
+      clearInterval(interval);
+    }
+  }, 5000);
+
+  return () => clearInterval(interval);
+}, [donation?.id, donation?.status, message]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -57,7 +113,7 @@ export default function MpesaDonation() {
 
       setDonation(response.donation);
       setMessage(
-        response.message ||
+        response.payment.message ||
           "Your donation request has been submitted. Check its payment status below."
       );
     } catch (err) {
