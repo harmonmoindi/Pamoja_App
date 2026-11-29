@@ -12,10 +12,13 @@ bp = Blueprint("organizations", __name__, url_prefix="/api/organizations")
 @bp.get("/verified")
 @role_required("beneficiary")
 def list_verified_organizations():
-    """Agencies a beneficiary may assign when submitting an assistance request."""
+    """Verified agencies that have an owner, so a submission shows in that agency portal."""
     stmt = (
         select(Organization)
-        .where(Organization.verification_status == "verified")
+        .where(
+            Organization.verification_status == "verified",
+            Organization.owner_id.is_not(None),
+        )
         .order_by(Organization.name.asc())
     )
     return jsonify(paginate(stmt, VerifiedOrganizationSchema()))

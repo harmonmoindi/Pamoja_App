@@ -41,6 +41,7 @@ class AssistanceRequestSchema(CamelSchema):
     id = fields.Int(dump_only=True)
     reference = fields.Str(allow_none=True)
     beneficiary_id = fields.Int(dump_only=True)
+    beneficiary_name = fields.Method("get_beneficiary_name", dump_only=True)
     organization_id = fields.Int(allow_none=True)
     title = fields.Str()
     category = fields.Str()
@@ -55,3 +56,7 @@ class AssistanceRequestSchema(CamelSchema):
     priority = fields.Str(allow_none=True)
     created_at = fields.DateTime()
     updated_at = fields.DateTime()
+
+    def get_beneficiary_name(self, assistance_request):
+        beneficiary = assistance_request.beneficiary
+        return beneficiary.name if beneficiary is not None else None

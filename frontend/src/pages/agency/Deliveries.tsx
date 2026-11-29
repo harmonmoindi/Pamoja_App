@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Package, Clock, Truck, CheckCircle, Search, X, Plus, RefreshCw } from "lucide-react";
-import type { AssistanceRequest } from "../../types/request";
+import { beneficiaryLabel, type AssistanceRequest } from "../../types/request";
 import { getAgencyRequests, getDeliveries, createDelivery, updateDeliveryStatus, type Delivery, type DeliveryStatus } from "../../services/agencyService";
 
 type DeliveryAction = { id: number; status: DeliveryStatus };
@@ -60,7 +60,7 @@ export default function Deliveries() {
   const visible = deliveries.filter(d => {
     const r = requestMap.get(d.requestId);
     return (filter === "All" || d.status === filter) &&
-      [getReference(d), getRequestRef(r, d.requestId), `Beneficiary #${r?.beneficiaryId ?? ""}`, r?.resource ?? "", r?.county ?? "", d.status]
+      [getReference(d), getRequestRef(r, d.requestId), r ? beneficiaryLabel(r) : "", r?.resource ?? "", r?.county ?? "", d.status]
         .some(s => s.toLowerCase().includes(query));
   });
   const eligibleRequests = requests.filter(r => r.allocated > 0 && !["Delivered", "Confirmed"].includes(r.stage));
@@ -171,7 +171,7 @@ export default function Deliveries() {
             return (
               <tr key={d.id} className="border-b hover:bg-gray-50">
                 <td className="p-4 font-semibold">{getReference(d)}</td><td className="p-4">{getRequestRef(r, d.requestId)}</td>
-                <td className="p-4">{r ? `Beneficiary #${r.beneficiaryId}` : "—"}</td>
+                <td className="p-4">{r ? beneficiaryLabel(r) : "—"}</td>
                 <td className="p-4">{r?.resource ?? "—"}{r && <p className="text-xs text-gray-500">{r.category}</p>}</td>
                 <td className="p-4">{r?.county ?? "—"}</td>
                 <td className="p-4"><span className={`rounded-full px-3 py-1 text-xs ${statusColors[d.status]}`}>{statusLabels[d.status]}</span></td>
@@ -222,7 +222,7 @@ export default function Deliveries() {
               {selectedRequest && <div className="rounded-lg bg-gray-50 p-4 text-sm text-gray-700">
                 <p><strong>Resource:</strong> {selectedRequest.resource}</p>
                 <p className="mt-1"><strong>County:</strong> {selectedRequest.county}</p>
-                <p className="mt-1"><strong>Beneficiary:</strong> #{selectedRequest.beneficiaryId}</p>
+                <p className="mt-1"><strong>Beneficiary:</strong> {beneficiaryLabel(selectedRequest)}</p>
                 <p className="mt-1"><strong>Allocated to request:</strong> {selectedRequest.allocated} {selectedRequest.unit}</p>
               </div>}
               {!eligibleRequests.length && <p className="text-sm text-yellow-700">No requests with allocated resources are available in the loaded request list.</p>}
