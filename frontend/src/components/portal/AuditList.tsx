@@ -22,7 +22,9 @@ export function AuditList({ events }: { events: AuditEvent[] }) {
   return (
     <div className="activity">
       {events.map((event) => {
-        const Icon = icons[event.kind];
+        // API data can outlive the frontend's AuditKind union. Never pass an
+        // unknown icon (undefined) to JSX: React reports error #130 for that.
+        const Icon = icons[event.kind] ?? CircleAlert;
         return (
           <div key={event.id}>
             <span className={event.kind === "delivery" ? "complete" : ""}>
@@ -41,3 +43,4 @@ export function AuditList({ events }: { events: AuditEvent[] }) {
     </div>
   );
 }
+
