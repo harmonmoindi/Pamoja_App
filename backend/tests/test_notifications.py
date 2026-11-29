@@ -28,13 +28,41 @@ def test_beneficiary_lists_only_own_notifications(client, make_user, login):
     assert body["items"][0]["kind"] == "request"
 
 
-def test_donor_cannot_list_notifications(client, make_user, login):
-    make_user(role="donor", email="donor@example.org", name="Amina")
+def test_donor_lists_only_own_notifications(client, make_user, login):
+    donor = make_user(
+        role="donor",
+        email="donor@example.org",
+        name="Amina",
+    )
+    beneficiary = make_user(
+        role="beneficiary",
+        email="grace@example.org",
+        name="Grace",
+    )
+
+    own = _note(donor, title="Your pledge was received")
+    other = _note(beneficiary, title="Private beneficiary update")
+
     token = login("donor@example.org").get_json()["token"]
+    headers = bearer(token)
 
-    res = client.get("/api/notifications", headers=bearer(token))
+    res = client.get("/api/notifications", headers=headers)
 
-    assert res.status_code == 403
+    assert res.status_code == 200
+
+    body = res.get_json()
+
+    assert body["total"] == 1
+    assert body["items"][0]["id"] == own.id
+    assert body["items"][0]["title"] == "Your pledge was received"
+    assert all(item["id"] != other.id for item in body["items"])
+
+    unauthorized = client.patch(
+        f"/api/notifications/{other.id}/read",
+        headers=headers,
+    )
+
+    assert unauthorized.status_code == 404
 
 
 def test_beneficiary_can_mark_one_notification_read(client, make_user, login):

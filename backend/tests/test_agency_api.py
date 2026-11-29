@@ -71,7 +71,23 @@ def test_assessment_delivery_and_receipt_workflow(client, login, agency_data):
     response = client.post(f"/api/requests/{request.id}/assessment", json={"outcome": "approved", "priority": "High", "notes": "Request verified"}, headers=bearer(agency_token))
     assert response.status_code == 201, response.get_json()
     db.session.refresh(request)
+    assert request.stage == "Assessed"
+
+    # Approval does not automatically publish the request.
+    assert db.session.scalar(
+        select(Opportunity).where(Opportunity.request_id == request.id)
+    ) is None
+
+    # Agency explicitly publishes the approved request.
+    publish = client.post(
+        f"/api/opportunities/from-request/{request.id}",
+        headers=bearer(agency_token),
+    )
+    assert publish.status_code == 201, publish.get_json()
+
+    db.session.refresh(request)
     assert request.stage == "Published"
+
     opportunity = db.session.scalar(select(Opportunity).where(Opportunity.request_id == request.id))
     assert opportunity is not None
     assert opportunity.stage == "Published"
@@ -199,7 +215,18 @@ def test_assessment_needs_info_can_be_finalized(client, login, agency_data):
     response = client.patch(url, json={"outcome": "approved", "priority": "High", "notes": "Documents verified"}, headers=bearer(token))
     assert response.status_code == 200
     db.session.refresh(request)
+    assert request.stage == "Assessed"
+
+    # Publish the finalized assessment explicitly.
+    publish = client.post(
+        f"/api/opportunities/from-request/{request.id}",
+        headers=bearer(token),
+    )
+    assert publish.status_code == 201, publish.get_json()
+
+    db.session.refresh(request)
     assert request.stage == "Published"
+
     response = client.post(url, json={"outcome": "approved", "priority": "High"}, headers=bearer(token))
     assert response.status_code == 409
 
