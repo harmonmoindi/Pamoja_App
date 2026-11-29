@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, Outlet, useLocation } from "react-router";
-import { Bell, ChevronRight, Clock3, Menu } from "lucide-react";
+import { Bell, ChevronRight, Clock, Menu } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { PortalRole, roleNav } from "@/data/constants/navigation";
 import { PortalSidebar } from "./PortalSidebar";
@@ -48,7 +48,7 @@ export function PortalLayout({ role }: { role: PortalRole }) {
         <main className="portal-content">
           {pending && (
             <div className="pending-verification" style={{ marginBottom: 16 }}>
-              <Clock3 />
+              <Clock />
               <div>
                 <b>Pending verification</b>
                 <small>
