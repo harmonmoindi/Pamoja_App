@@ -1,6 +1,5 @@
-import { api, Page } from "@/lib/apiClient";
+import { api, type Page } from "@/lib/apiClient";
 
-/** Matches InventoryItemSchema. Agency inventory routes fill this in. */
 export interface InventoryItem {
   id: number;
   reference: string | null;
@@ -15,4 +14,20 @@ export interface InventoryItem {
   updatedAt: string;
 }
 
-export const listInventory = () => api<Page<InventoryItem>>("/inventory");
+export interface InventoryInput {
+  name: string;
+  category: string;
+  county: string;
+  quantity: number;
+  unit: string;
+  minimum: number;
+}
+
+export const listInventory = (page = 1, perPage = 100) =>
+  api<Page<InventoryItem>>("/inventory", { params: { page, perPage } });
+
+export const createInventory = (data: InventoryInput) =>
+  api<{ item: InventoryItem }>("/inventory", { method: "POST", body: data });
+
+export const updateInventory = (id: number, data: Partial<InventoryInput>) =>
+  api<{ item: InventoryItem }>(`/inventory/${id}`, { method: "PATCH", body: data });
