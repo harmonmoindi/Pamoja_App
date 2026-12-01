@@ -63,7 +63,7 @@ export default function Deliveries() {
       [getReference(d), getRequestRef(r, d.requestId), r ? beneficiaryLabel(r) : "", r?.resource ?? "", r?.county ?? "", d.status]
         .some(s => s.toLowerCase().includes(query));
   });
-  const eligibleRequests = requests.filter(r => r.allocated > 0 && !["Delivered", "Confirmed"].includes(r.stage));
+  const eligibleRequests = requests.filter(r => r.stage === "Allocated" && r.quantity > 0 && r.allocated >= r.quantity && !deliveries.some(d => d.requestId === r.id && d.status !== "failed"));
   const selectedRequest = requests.find(r => r.id === Number(requestId));
   const selectedDelivery = deliveries.find(d => d.id === selectedAction?.id);
   const totalPages = Math.max(1, Math.ceil(total / 20));
@@ -211,7 +211,7 @@ export default function Deliveries() {
               <h2 id="create-delivery-title" className="text-xl font-semibold">Create Delivery</h2>
               <button type="button" onClick={() => setCreateOpen(false)} disabled={saving} aria-label="Close dialog"><X size={22} /></button>
             </div>
-            <p className="mb-4 text-sm text-gray-600">Select a beneficiary request with allocated resources.</p>
+            <p className="mb-4 text-sm text-gray-600">Select a fully allocated beneficiary request awaiting delivery.</p>
             <form onSubmit={saveDelivery} className="space-y-4">
               <label className="block font-medium">Beneficiary Request
                 <select required value={requestId} onChange={e => setRequestId(e.target.value)} className={`mt-2 ${fieldClass}`}>
@@ -225,11 +225,11 @@ export default function Deliveries() {
                 <p className="mt-1"><strong>Beneficiary:</strong> {beneficiaryLabel(selectedRequest)}</p>
                 <p className="mt-1"><strong>Allocated to request:</strong> {selectedRequest.allocated} {selectedRequest.unit}</p>
               </div>}
-              {!eligibleRequests.length && <p className="text-sm text-yellow-700">No requests with allocated resources are available in the loaded request list.</p>}
-              <p className="text-xs text-gray-500">Only the request ID is saved with this delivery. Check that another delivery hasn't already been created for this request.</p>
+              {!eligibleRequests.length && <p className="text-sm text-yellow-700">No fully allocated requests awaiting delivery are available in the loaded request list. Complete resource allocation first.</p>}
+              <p className="text-xs text-gray-500">Only fully allocated requests without an existing active or completed delivery are eligible.</p>
               {formError && <p role="alert" className="text-sm text-red-600">{formError}</p>}
               <div className="flex gap-3">
-                <button type="submit" disabled={saving || !selectedRequest} className="rounded-lg bg-green-600 px-5 py-3 text-white disabled:opacity-50">{saving ? "Creating..." : "Create Delivery"}</button>
+                <button type="submit" disabled={saving || !selectedRequest || !eligibleRequests.some(r => r.id === selectedRequest.id)} className="rounded-lg bg-green-600 px-5 py-3 text-white disabled:opacity-50">{saving ? "Creating..." : "Create Delivery"}</button>
                 <button type="button" onClick={() => setCreateOpen(false)} disabled={saving} className="rounded-lg border px-5 py-3 disabled:opacity-50">Cancel</button>
               </div>
             </form>
